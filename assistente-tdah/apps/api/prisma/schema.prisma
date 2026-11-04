@@ -1,0 +1,84 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PARENT
+  CHILD
+}
+
+enum Recurrence {
+  ONCE
+  DAILY
+  WEEKLY
+}
+
+enum CompletionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  passwordHash   String   @map("password_hash")
+  name           String
+  role           Role
+  parentId       String?  @map("parent_id")
+  expoPushToken  String?  @map("expo_push_token")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  parent         User?    @relation("ParentChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children       User[]   @relation("ParentChildren")
+
+  activitiesCreated   Activity[]           @relation("ActivitiesCreatedByParent")
+  activitiesAssigned  Activity[]           @relation("ActivitiesForChild")
+  completions         ActivityCompletion[] @relation("CompletionsByChild")
+  reviews             ActivityCompletion[] @relation("ReviewsByParent")
+
+  @@map("users")
+}
+
+model Activity {
+  id             String     @id @default(uuid())
+  parentId       String     @map("parent_id")
+  childId        String     @map("child_id")
+  title          String
+  description    String?
+  rewardMinutes  Int        @map("reward_minutes")
+  recurrence     Recurrence @default(ONCE)
+  active         Boolean    @default(true)
+  createdAt      DateTime   @default(now()) @map("created_at")
+
+  parent         User                 @relation("ActivitiesCreatedByParent", fields: [parentId], references: [id], onDelete: Cascade)
+  child          User                 @relation("ActivitiesForChild", fields: [childId], references: [id], onDelete: Cascade)
+  completions    ActivityCompletion[]
+
+  @@index([childId])
+  @@map("activities")
+}
+
+model ActivityCompletion {
+  id                    String           @id @default(uuid())
+  activityId            String           @map("activity_id")
+  childId               String           @map("child_id")
+  status                CompletionStatus @default(PENDING)
+  completedAt           DateTime         @default(now()) @map("completed_at")
+  reviewedAt            DateTime?        @map("reviewed_at")
+  reviewedBy            String?          @map("reviewed_by")
+  rewardMinutesGranted  Int?             @map("reward_minutes_granted")
+
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  child      User     @relation("CompletionsByChild", fields: [childId], references: [id], onDelete: Cascade)
+  reviewer   User?    @relation("ReviewsByParent", fields: [reviewedBy], references: [id])
+
+  @@index([childId, status])
+  @@map("activity_completions")
+}

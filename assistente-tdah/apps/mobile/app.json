@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Assistente TDAH",
+    "slug": "assistente-tdah",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#F7F8FA"
+    },
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.assistentetdah.app"
+    },
+    "extra": {
+      "eas": {}
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}

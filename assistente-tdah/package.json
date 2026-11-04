@@ -1,0 +1,8 @@
+{
+  "name": "assistente-tdah",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
