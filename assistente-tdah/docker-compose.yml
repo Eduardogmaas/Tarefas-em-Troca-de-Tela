@@ -9,6 +9,7 @@ services:
       - '3000:3000'
     environment:
       NODE_ENV: development
+      TZ: America/Sao_Paulo
       DATABASE_URL: postgresql://postgres:postgres@db:5432/assistente_tdah
       JWT_SECRET: dev_secret_change_me
       EXPO_PUSH_URL: https://exp.host/--/api/v2/push/send
