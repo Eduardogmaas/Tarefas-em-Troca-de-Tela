@@ -8,6 +8,12 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ) {
+  if ((err as { type?: string })?.type === 'entity.parse.failed') {
+    return res.status(400).json({ 
+      message: 'JSON inválido no corpo da requisição' 
+    });
+  }
+
   if (err instanceof ZodError) {
     return res.status(400).json({
       message: 'Dados inválidos',
