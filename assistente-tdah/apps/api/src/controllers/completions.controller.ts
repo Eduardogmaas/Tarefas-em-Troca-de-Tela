@@ -27,6 +27,10 @@ export async function reviewCompletion(req: Request, res: Response) {
   const completion = await completionsRepository.findByIdWithActivity(req.params.id);
   if (!completion) return res.status(404).json({ message: 'Solicitação não encontrada' });
 
+  if (completion.status !== 'PENDING') {
+    return res.status(409).json({ message: 'Esta solicitação já foi revisada' });
+  }
+
   const rewardMinutesGranted = status === 'APPROVED' ? completion.activity.rewardMinutes : undefined;
 
   const updated = await completionsRepository.review(
