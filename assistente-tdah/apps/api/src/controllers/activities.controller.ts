@@ -21,6 +21,29 @@ export async function createActivity(req: Request, res: Response) {
 }
 
 export async function listActivities(req: Request, res: Response) {
+  let childId: string;
+
+  if (req.user.role === 'CHILD') {
+    childId = req.user.id;
+  } else {
+    const queryChildId = req.query.childId as string | undefined;
+    if (!queryChildId) {
+      return res.status(400).json({ message: 'childId é obrigatório' });
+    }
+
+    const child = await usersRepository.findChildById(queryChildId, req.user.id);
+    if (!child) {
+      return res.status(404).json({ message: 'Filho não encontrado' });
+    }
+
+    childId = queryChildId;
+  }
+
+  const activities = await activitiesRepository.findByChildId(childId);
+  res.json(activities);
+}
+
+/*export async function listActivities(req: Request, res: Response) {
   const childId = req.user.role === 'CHILD' ? req.user.id : (req.query.childId as string);
 
   if (!childId) {
@@ -29,7 +52,7 @@ export async function listActivities(req: Request, res: Response) {
 
   const activities = await activitiesRepository.findByChildId(childId);
   res.json(activities);
-}
+}alterado C3*/
 
 export async function updateActivity(req: Request, res: Response) {
   // propriedade já garantida pelo middleware requireOwnership(resolveActivityOwner)
