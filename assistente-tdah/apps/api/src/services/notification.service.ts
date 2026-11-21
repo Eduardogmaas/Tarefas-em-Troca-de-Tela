@@ -7,6 +7,21 @@ interface PushPayload {
   data?: Record<string, unknown>;
 }
 
+export async function sendPushNotification(payload: PushPayload): Promise<void> {
+  try {
+    const response = await fetch(EXPO_PUSH_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000), // desiste depois de 5 segundos
+    });
+    if (!response.ok) console.error(`Falha ao enviar push: HTTP ${response.status}`);
+  } catch (err) {
+    console.error('Falha ao enviar push:', err);
+  }
+}
+
+/* mudanças C4
 export async function sendPushNotification(payload: PushPayload) {
   await fetch(EXPO_PUSH_URL, {
     method: 'POST',
@@ -16,4 +31,4 @@ export async function sendPushNotification(payload: PushPayload) {
     },
     body: JSON.stringify(payload),
   });
-}
+}*/
