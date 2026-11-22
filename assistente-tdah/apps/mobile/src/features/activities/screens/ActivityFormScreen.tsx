@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, TouchableOpacity } from 'react-native';
 import styled from 'styled-components/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -38,6 +38,16 @@ const ChipRow = styled.View`
   margin-bottom: ${({ theme }) => theme.spacing.md}px;
 `;
 
+const StepRow = styled.View`
+  flex-direction: row;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm}px;
+`;
+
+const StepInputBox = styled.View`
+  flex: 1;
+`;
+
 type Recurrence = 'ONCE' | 'DAILY' | 'WEEKLY';
 
 export function ActivityFormScreen({ route, navigation }: any) {
@@ -49,6 +59,7 @@ export function ActivityFormScreen({ route, navigation }: any) {
   const [title, setTitle] = useState('');
   const [rewardMinutes, setRewardMinutes] = useState('');
   const [recurrence, setRecurrence] = useState<Recurrence>('DAILY');
+  const [steps, setSteps] = useState<string[]>([]);
 
   function handleSelectTemplate(template: ActivityTemplate) {
     setSelectedTemplateId(template.id);
@@ -57,12 +68,25 @@ export function ActivityFormScreen({ route, navigation }: any) {
     setRecurrence(template.suggestedRecurrence);
   }
 
+    function addStep() {
+    if (steps.length < 10) setSteps((prev) => [...prev, '']);
+  }
+
+  function updateStep(index: number, value: string) {
+    setSteps((prev) => prev.map((s, i) => (i === index ? value : s)));
+  }
+
+  function removeStep(index: number) {
+    setSteps((prev) => prev.filter((_, i) => i !== index));
+  }
+
   async function handleSubmit() {
     await mutateAsync({
       childId,
       title,
       rewardMinutes: Number(rewardMinutes),
       recurrence,
+      steps: steps.map((s) => s.trim()).filter(Boolean),
     });
     navigation.goBack();
   }
@@ -103,7 +127,26 @@ export function ActivityFormScreen({ route, navigation }: any) {
             onChangeText={setRewardMinutes}
             keyboardType="numeric"
           />
-
+          <Label>Passos (opcional, no máximo 10)</Label>
+          {steps.map((step, index) => (
+            <StepRow key={index}>
+              <StepInputBox>
+                <TextInput
+                  value={step}
+                  onChangeText={(value) => updateStep(index, value)}
+                  placeholder={`Passo ${index + 1}`}
+                  maxLength={100}
+                />
+              </StepInputBox>
+              <TouchableOpacity onPress={() => removeStep(index)}>
+                <Ionicons name="close-circle-outline" size={26} color="#9AA1AC" />
+              </TouchableOpacity>
+            </StepRow>
+          ))}
+          <Button variant="secondary" onPress={addStep} disabled={steps.length >= 10}>
+            + Adicionar passo
+          </Button>
+          <Label> </Label>
           <Button onPress={handleSubmit} loading={isPending}>
             Salvar atividade
           </Button>

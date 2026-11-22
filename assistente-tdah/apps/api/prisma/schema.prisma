@@ -67,6 +67,7 @@ model Activity {
   parent         User                 @relation("ActivitiesCreatedByParent", fields: [parentId], references: [id], onDelete: Cascade)
   child          User                 @relation("ActivitiesForChild", fields: [childId], references: [id], onDelete: Cascade)
   completions    ActivityCompletion[]
+  steps ActivityStep[]
 
   @@index([childId])
   @@map("activities")
@@ -107,4 +108,16 @@ model ScreenTimeTransaction {
 
   @@index([childId, createdAt])
   @@map("screen_time_transactions")
+}
+
+model ActivityStep {
+  id         String   @id @default(uuid())
+  activityId String   @map("activity_id")
+  title      String
+  position   Int      // ordem do passo: 0, 1, 2...
+
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([activityId])
+  @@map("activity_steps")
 }

@@ -83,6 +83,7 @@ export function ChildActivitiesScreen() {
             rewardMinutes={item.rewardMinutes}
             recurrence={item.recurrence}
             status={item.status}
+            steps={item.steps}
             onComplete={() => handleComplete(item.id)}
           />
         )}

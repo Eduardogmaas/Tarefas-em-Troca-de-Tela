@@ -11,8 +11,13 @@ interface CreateActivityInput {
 }
 
 export const activitiesRepository = {
-  create(data: CreateActivityInput) {
-    return prisma.activity.create({ data });
+    create({ steps = [], ...data }: CreateActivityInput & { steps?: string[] }) {
+    return prisma.activity.create({
+      data: {
+        ...data,
+        steps: { create: steps.map((title, position) => ({ title, position })) },
+      },
+    });
   },
 
   findByChildId(childId: string) {
@@ -30,6 +35,7 @@ export const activitiesRepository = {
     return prisma.activity.findMany({
       where: { childId, active: true },
       include: {
+        steps: { orderBy: { position: 'asc' } },
         completions: {
           where: {
             OR: [

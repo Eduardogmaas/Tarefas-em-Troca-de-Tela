@@ -10,6 +10,7 @@ export interface Activity {
   active: boolean;
   childId: string;
   status: 'AVAILABLE' | 'PENDING' | 'DONE';
+  steps: { id: string; title: string; position: number }[];
 }
 
 export function useActivities(childId?: string) {
@@ -27,6 +28,7 @@ interface CreateActivityInput {
   description?: string;
   rewardMinutes: number;
   recurrence: 'ONCE' | 'DAILY' | 'WEEKLY';
+  steps?: string[];
 }
 
 export function useCreateActivity() {
