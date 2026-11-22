@@ -25,6 +25,11 @@ enum CompletionStatus {
   REJECTED
 }
 
+enum TransactionType {
+  EARNED // ganho ao ter uma atividade aprovada
+  SPENT  // uso de tempo de tela registrado pelo responsável
+}
+
 model User {
   id             String   @id @default(uuid())
   email          String   @unique
@@ -42,6 +47,8 @@ model User {
   activitiesAssigned  Activity[]           @relation("ActivitiesForChild")
   completions         ActivityCompletion[] @relation("CompletionsByChild")
   reviews             ActivityCompletion[] @relation("ReviewsByParent")
+  screenTimeTransactions        ScreenTimeTransaction[] @relation("TransactionsOfChild")
+  screenTimeTransactionsCreated ScreenTimeTransaction[] @relation("TransactionsCreatedBy")
 
   @@map("users")
 }
@@ -78,7 +85,26 @@ model ActivityCompletion {
   activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
   child      User     @relation("CompletionsByChild", fields: [childId], references: [id], onDelete: Cascade)
   reviewer   User?    @relation("ReviewsByParent", fields: [reviewedBy], references: [id])
-
+  screenTimeTransaction ScreenTimeTransaction?
+  
   @@index([childId, status])
   @@map("activity_completions")
+}
+
+model ScreenTimeTransaction {
+  id           String          @id @default(uuid())
+  childId      String          @map("child_id")
+  type         TransactionType
+  minutes      Int             // positivo = ganho, negativo = uso
+  note         String?
+  completionId String?         @unique @map("completion_id") // no máximo um ganho por conclusão
+  createdById  String          @map("created_by_id")
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  child      User                @relation("TransactionsOfChild", fields: [childId], references: [id], onDelete: Cascade)
+  createdBy  User                @relation("TransactionsCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  completion ActivityCompletion? @relation(fields: [completionId], references: [id], onDelete: SetNull)
+
+  @@index([childId, createdAt])
+  @@map("screen_time_transactions")
 }

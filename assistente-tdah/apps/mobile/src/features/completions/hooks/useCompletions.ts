@@ -41,7 +41,8 @@ export function useReviewCompletion() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pending-completions'] });
       queryClient.invalidateQueries({ queryKey: ['child-balance'] });
-      queryClient.invalidateQueries({ queryKey: ['child-history'] });
+      queryClient.invalidateQueries({ queryKey: ['child-transactions'] });
+      //queryClient.invalidateQueries({ queryKey: ['child-history'] });
     },
   });
 }

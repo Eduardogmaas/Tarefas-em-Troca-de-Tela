@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { usersRepository } from '../repositories/users.repository';
 import { completionsRepository } from '../repositories/completions.repository';
+import { screenTimeRepository } from '../repositories/screen-time.repository';
 
 export async function createChild(req: Request, res: Response) {
   const { name, email, password } = req.body;
@@ -27,9 +28,14 @@ export async function listChildren(req: Request, res: Response) {
 
 export async function getChildBalance(req: Request, res: Response) {
   // propriedade já garantida pelo middleware requireOwnership(resolveChildOwner)
+  res.json(await screenTimeRepository.getBalance(req.params.id));
+}
+
+/*export async function getChildBalance(req: Request, res: Response) {
+  // propriedade já garantida pelo middleware requireOwnership(resolveChildOwner)
   const result = await completionsRepository.sumApprovedMinutesByChildId(req.params.id);
   res.json({ totalMinutesEarned: result._sum.rewardMinutesGranted ?? 0 });
-}
+}*/
 
 export async function getChildHistory(req: Request, res: Response) {
   // propriedade já garantida pelo middleware requireOwnership(resolveChildOwner)
@@ -43,6 +49,35 @@ export async function getChildHistory(req: Request, res: Response) {
       reviewedAt: h.reviewedAt,
     }))
   );
+}
+
+export async function getChildTransactions(req: Request, res: Response) {
+  // propriedade já garantida pelo middleware requireOwnership(resolveChildOwner)
+  const transactions = await screenTimeRepository.listByChildId(req.params.id);
+
+  res.json(
+    transactions.map((t) => ({
+      id: t.id,
+      type: t.type,
+      minutes: t.minutes,
+      createdAt: t.createdAt,
+      description:
+        t.type === 'EARNED' ? (t.completion?.activity.title ?? 'Atividade aprovada') : (t.note ?? 'Uso de tela'),
+    }))
+  );
+}
+
+export async function spendScreenTime(req: Request, res: Response) {
+  // propriedade já garantida pelo middleware requireOwnership(resolveChildOwner)
+  const { minutes, note } = req.body as { minutes: number; note?: string };
+
+  const { balanceMinutes } = await screenTimeRepository.getBalance(req.params.id);
+  if (minutes > balanceMinutes) {
+    return res.status(422).json({ message: 'Saldo insuficiente' });
+  }
+
+  await screenTimeRepository.spend(req.params.id, minutes, req.user.id, note);
+  res.status(201).json(await screenTimeRepository.getBalance(req.params.id));
 }
 
 export async function deleteChild(req: Request, res: Response) {

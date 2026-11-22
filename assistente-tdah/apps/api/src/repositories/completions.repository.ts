@@ -40,6 +40,27 @@ export const completionsRepository = {
     });
   },
 
+  async approve(id: string, reviewerId: string, childId: string, rewardMinutes: number) {
+    return prisma.$transaction(async (tx) => {
+      // o filtro status: PENDING impede aprovar duas vezes, mesmo com dois cliques simultâneos
+      const { count } = await tx.activityCompletion.updateMany({
+        where: { id, status: 'PENDING' },
+        data: {
+          status: 'APPROVED',
+          reviewedBy: reviewerId,
+          reviewedAt: new Date(),
+          rewardMinutesGranted: rewardMinutes,
+        },
+      });
+      if (count === 0) return null; // alguém já revisou
+
+      await tx.screenTimeTransaction.create({
+        data: { childId, type: 'EARNED', minutes: rewardMinutes, completionId: id, createdById: reviewerId },
+      });
+      return tx.activityCompletion.findUnique({ where: { id } });
+    });
+  },
+
   sumApprovedMinutesByChildId(childId: string) {
     return prisma.activityCompletion.aggregate({
       where: { childId, status: CompletionStatus.APPROVED },
