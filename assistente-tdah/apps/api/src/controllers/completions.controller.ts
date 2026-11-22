@@ -3,9 +3,24 @@ import { completionsRepository } from '../repositories/completions.repository';
 import { screenTimeRepository } from '../repositories/screen-time.repository';
 import { sendPushNotification } from '../services/notification.service';
 import { CompletionStatus } from '@prisma/client';
+import { activitiesRepository } from '../repositories/activities.repository';
+import { computeActivityStatus, startOfWeek } from '../domain/activity-status';
 
 export async function createCompletion(req: Request, res: Response) {
   const { activityId } = req.body;
+
+  const now = new Date();
+  const activity = await activitiesRepository.findByIdWithStatusData(activityId, startOfWeek(now));
+
+  // precisa existir, ser desta criança e estar ativa
+  if (!activity || activity.childId !== req.user.id || !activity.active) {
+    return res.status(404).json({ message: 'Atividade não encontrada' });
+  }
+
+  const status = computeActivityStatus(activity.recurrence, activity.completions, now);
+  if (status === 'PENDING') return res.status(409).json({ message: 'Esta atividade já está aguardando aprovação' });
+  if (status === 'DONE') return res.status(409).json({ message: 'Esta atividade já foi concluída neste período' });
+
   const completion = await completionsRepository.create(activityId, req.user.id);
   res.status(201).json(completion);
 }

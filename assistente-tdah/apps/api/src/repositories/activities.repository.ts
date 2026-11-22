@@ -26,6 +26,43 @@ export const activitiesRepository = {
     return prisma.activity.findUnique({ where: { id } });
   },
 
+    findByChildIdWithStatusData(childId: string, since: Date) {
+    return prisma.activity.findMany({
+      where: { childId, active: true },
+      include: {
+        completions: {
+          where: {
+            OR: [
+              { status: 'PENDING' },
+              { status: 'APPROVED', completedAt: { gte: since } }, // aprovadas nesta semana
+              { status: 'APPROVED', activity: { recurrence: 'ONCE' } }, // ONCE aprovada em qualquer data
+            ],
+          },
+          select: { status: true, completedAt: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  },
+
+  findByIdWithStatusData(id: string, since: Date) {
+    return prisma.activity.findUnique({
+      where: { id },
+      include: {
+        completions: {
+          where: {
+            OR: [
+              { status: 'PENDING' },
+              { status: 'APPROVED', completedAt: { gte: since } },
+              { status: 'APPROVED', activity: { recurrence: 'ONCE' } },
+            ],
+          },
+          select: { status: true, completedAt: true },
+        },
+      },
+    });
+  },
+
   // usada na checagem de propriedade (o pai só edita atividades da própria família)
   findByIdAndParentId(id: string, parentId: string) {
     return prisma.activity.findFirst({ where: { id, parentId } });

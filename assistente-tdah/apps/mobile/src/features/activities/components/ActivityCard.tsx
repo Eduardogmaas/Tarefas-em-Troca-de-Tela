@@ -5,15 +5,15 @@ interface ActivityCardProps {
   title: string;
   rewardMinutes: number;
   recurrence?: 'ONCE' | 'DAILY' | 'WEEKLY';
-  status?: 'PENDING' | 'AVAILABLE';
+  status?: 'PENDING' | 'AVAILABLE' | 'DONE';
   onComplete?: () => void;
   onPress?: () => void;
 }
 
 const recurrenceLabel = {
-  ONCE: 'Uma vez',
-  DAILY: 'Todo dia',
-  WEEKLY: 'Toda semana',
+  ONCE: 'Concluída ✓',
+  DAILY: 'Feita hoje ✓',
+  WEEKLY: 'Feita nesta semana ✓',
 };
 
 const Container = styled.TouchableOpacity`
@@ -60,6 +60,11 @@ const PendingLabel = styled.Text`
   color: ${({ theme }) => theme.colors.rewardText};
 `;
 
+const DoneLabel = styled.Text`
+  font-size: ${({ theme }) => theme.typography.sizes.caption}px;
+  color: ${({ theme }) => theme.colors.success};
+`;
+
 export function ActivityCard({
   title,
   rewardMinutes,
@@ -74,6 +79,8 @@ export function ActivityCard({
         <Title>{title}</Title>
         {status === 'PENDING' ? (
           <PendingLabel>Aguardando aprovação</PendingLabel>
+        ) : status === 'DONE' && recurrence ? (
+          <DoneLabel>{doneLabel[recurrence]}</DoneLabel>
         ) : (
           <Reward>+{rewardMinutes} min de tela</Reward>
         )}

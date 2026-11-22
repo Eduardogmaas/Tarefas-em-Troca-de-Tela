@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FlatList } from 'react-native';
 import styled from 'styled-components/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,11 +35,31 @@ const SectionLabel = styled.Text`
   margin: ${({ theme }) => theme.spacing.md}px 0 ${({ theme }) => theme.spacing.sm}px;
 `;
 
+const ErrorText = styled.Text`
+  font-size: ${({ theme }) => theme.typography.sizes.caption}px;
+  color: ${({ theme }) => theme.colors.danger};
+  margin-bottom: ${({ theme }) => theme.spacing.sm}px;
+`;
+
+// disponíveis primeiro, depois as aguardando aprovação, depois as feitas
+const statusOrder = { AVAILABLE: 0, PENDING: 1, DONE: 2 };
+
 export function ChildActivitiesScreen() {
   const { user } = useAuth();
   const { data: activities } = useActivities(user?.id);
   const { data: balance } = useMyBalance();
   const { mutate: complete } = useCreateCompletion();
+  const [error, setError] = useState('');
+
+  function handleComplete(activityId: string) {
+    setError('');
+    complete(activityId, {
+      onError: (err: any) =>
+        setError(err.response?.data?.message ?? 'Não foi possível enviar a conclusão'),
+    });
+  }
+
+  const sorted = [...(activities ?? [])].sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
 
   return (
     <Container>
@@ -47,19 +68,22 @@ export function ChildActivitiesScreen() {
         <LogoutButton />
       </HeaderRow>
 
-      <BalanceCard minutes={balance?.totalMinutesEarned ?? 0} />
+      <BalanceCard minutes={balance?.balanceMinutes ?? 0} />
 
       <SectionLabel>Atividades de hoje</SectionLabel>
 
+      {error ? <ErrorText>{error}</ErrorText> : null}
+
       <FlatList
-        data={activities ?? []}
+        data={sorted}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <ActivityCard
             title={item.title}
             rewardMinutes={item.rewardMinutes}
-            status="AVAILABLE"
-            onComplete={() => complete(item.id)}
+            recurrence={item.recurrence}
+            status={item.status}
+            onComplete={() => handleComplete(item.id)}
           />
         )}
       />

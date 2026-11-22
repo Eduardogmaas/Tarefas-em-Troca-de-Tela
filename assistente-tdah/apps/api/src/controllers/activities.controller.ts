@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { activitiesRepository } from '../repositories/activities.repository';
 import { usersRepository } from '../repositories/users.repository';
+import { computeActivityStatus, startOfWeek } from '../domain/activity-status';
 
 export async function createActivity(req: Request, res: Response) {
   const { childId, title, description, rewardMinutes, recurrence } = req.body;
@@ -39,8 +40,14 @@ export async function listActivities(req: Request, res: Response) {
     childId = queryChildId;
   }
 
-  const activities = await activitiesRepository.findByChildId(childId);
-  res.json(activities);
+    const now = new Date();
+    const activities = await activitiesRepository.findByChildIdWithStatusData(childId, startOfWeek(now));
+    res.json(
+      activities.map(({ completions, ...activity }) => ({
+        ...activity,
+        status: computeActivityStatus(activity.recurrence, completions, now),
+      }))
+  );
 }
 
 /*export async function listActivities(req: Request, res: Response) {

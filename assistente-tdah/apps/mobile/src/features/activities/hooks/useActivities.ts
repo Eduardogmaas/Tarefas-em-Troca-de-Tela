@@ -9,6 +9,7 @@ export interface Activity {
   recurrence: 'ONCE' | 'DAILY' | 'WEEKLY';
   active: boolean;
   childId: string;
+  status: 'AVAILABLE' | 'PENDING' | 'DONE';
 }
 
 export function useActivities(childId?: string) {

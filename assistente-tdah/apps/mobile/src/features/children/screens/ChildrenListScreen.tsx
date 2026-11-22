@@ -47,7 +47,7 @@ function ChildRow({ id, name, onPress }: { id: string; name: string; onPress: ()
       <Avatar name={name} />
       <StyledInfo>
         <Name>{name}</Name>
-        <Balance>Saldo: {balance?.totalMinutesEarned ?? 0} min</Balance>
+        <Balance>Saldo: {balance?.balanceMinutes ?? 0} min</Balance>
       </StyledInfo>
     </Row>
   );
