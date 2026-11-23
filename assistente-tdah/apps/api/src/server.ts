@@ -1,3 +1,12 @@
+import { app } from './app';
+
+const PORT = process.env.PORT ?? 3000;
+
+app.listen(PORT, () => {
+  console.log(`API rodando na porta ${PORT}`);
+});
+
+/*C12
 import express from 'express';
 import cors from 'cors';
 
@@ -34,4 +43,4 @@ app.listen(PORT, () => {
   console.log(`API rodando na porta ${PORT}`);
 });
 
-export default app;
+export default app;*/
