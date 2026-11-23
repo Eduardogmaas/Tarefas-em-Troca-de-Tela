@@ -8,6 +8,7 @@ interface CreateActivityInput {
   description?: string;
   rewardMinutes: number;
   recurrence: Recurrence;
+  icon?: string;
 }
 
 export const activitiesRepository = {

@@ -132,6 +132,7 @@ export function ChildActivitiesScreen() {
             recurrence={item.recurrence}
             status={item.status}
             steps={item.steps}
+            icon={item.icon}
             onComplete={() => handleComplete(item.id)}
           />
         )}

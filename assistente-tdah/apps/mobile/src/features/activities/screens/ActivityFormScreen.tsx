@@ -60,12 +60,14 @@ export function ActivityFormScreen({ route, navigation }: any) {
   const [rewardMinutes, setRewardMinutes] = useState('');
   const [recurrence, setRecurrence] = useState<Recurrence>('DAILY');
   const [steps, setSteps] = useState<string[]>([]);
+  const [icon, setIcon] = useState<string | null>(null);
 
   function handleSelectTemplate(template: ActivityTemplate) {
     setSelectedTemplateId(template.id);
     setTitle(template.title);
     setRewardMinutes(String(template.suggestedRewardMinutes));
     setRecurrence(template.suggestedRecurrence);
+    setIcon(template.icon);
   }
 
     function addStep() {
@@ -87,6 +89,7 @@ export function ActivityFormScreen({ route, navigation }: any) {
       rewardMinutes: Number(rewardMinutes),
       recurrence,
       steps: steps.map((s) => s.trim()).filter(Boolean),
+      icon: icon ?? 'star-outline',
     });
     navigation.goBack();
   }
@@ -116,6 +119,7 @@ export function ActivityFormScreen({ route, navigation }: any) {
                 setSelectedTemplateId(null);
                 setTitle('');
                 setRewardMinutes('');
+                setIcon(null);
               }}
             />
           </ChipRow>

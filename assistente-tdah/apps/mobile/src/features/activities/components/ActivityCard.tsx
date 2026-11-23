@@ -14,6 +14,7 @@ interface ActivityCardProps {
   recurrence?: 'ONCE' | 'DAILY' | 'WEEKLY';
   status?: 'AVAILABLE' | 'PENDING' | 'DONE';
   steps?: ActivityStep[];
+  icon?: string | null;
   onComplete?: () => void;
   onPress?: () => void;
 }
@@ -42,6 +43,10 @@ const Container = styled.TouchableOpacity`
 const Row = styled.View`
   flex-direction: row;
   align-items: center;
+`;
+
+const IconBox = styled.View`
+  margin-right: ${({ theme }) => theme.spacing.sm}px;
 `;
 
 const Info = styled.View`
@@ -124,6 +129,7 @@ export function ActivityCard({
   recurrence,
   status,
   steps = [],
+  icon,
   onComplete,
   onPress,
 }: ActivityCardProps) {
@@ -141,6 +147,13 @@ export function ActivityCard({
   return (
     <Container onPress={onPress} disabled={!onPress} activeOpacity={0.7}>
       <Row>
+        <IconBox>
+          <Ionicons
+            name={(icon ?? 'star-outline') as keyof typeof Ionicons.glyphMap}
+            size={28}
+            color={theme.colors.primary}
+          />
+        </IconBox>
         <Info>
           <Title>{title}</Title>
           {status === 'PENDING' ? (

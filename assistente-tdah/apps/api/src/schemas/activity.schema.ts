@@ -11,6 +11,7 @@ export const createActivitySchema = z.object({
   rewardMinutes,
   recurrence: recurrence.default('ONCE'),
   steps: z.array(z.string().trim().min(1).max(100)).max(10).optional(),
+  icon: z.string().max(50).optional(),
 });
 
 // .strict() recusa qualquer campo fora da lista (ex.: parentId)

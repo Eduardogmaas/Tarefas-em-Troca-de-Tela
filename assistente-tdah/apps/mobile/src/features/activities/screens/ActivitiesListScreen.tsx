@@ -34,7 +34,12 @@ export function ActivitiesListScreen({ route, navigation }: any) {
         data={activities ?? []}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <ActivityCard title={item.title} rewardMinutes={item.rewardMinutes} recurrence={item.recurrence} />
+            <ActivityCard
+              title={item.title}
+              rewardMinutes={item.rewardMinutes}
+              recurrence={item.recurrence}
+              icon={item.icon}
+          />
         )}
       />
 

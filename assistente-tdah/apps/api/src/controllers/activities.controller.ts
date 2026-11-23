@@ -4,7 +4,7 @@ import { usersRepository } from '../repositories/users.repository';
 import { computeActivityStatus, startOfWeek } from '../domain/activity-status';
 
 export async function createActivity(req: Request, res: Response) {
-  const { childId, title, description, rewardMinutes, recurrence, steps } = req.body;
+  const { childId, title, description, rewardMinutes, recurrence, steps, icon } = req.body;
 
   const child = await usersRepository.findChildById(childId, req.user.id);
   if (!child) return res.status(404).json({ message: 'Filho não encontrado' });
@@ -17,6 +17,7 @@ export async function createActivity(req: Request, res: Response) {
     rewardMinutes,
     recurrence,
     steps,
+    icon,
   });
 
   res.status(201).json(activity);
