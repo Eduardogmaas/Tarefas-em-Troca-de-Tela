@@ -109,6 +109,13 @@ const ProgressText = styled.Text`
   margin: ${({ theme }) => theme.spacing.xs}px 0 ${({ theme }) => theme.spacing.sm}px;
 `;
 
+const DisabledHint = styled.Text`
+  font-size: ${({ theme }) => theme.typography.sizes.caption}px;
+  line-height: 18px;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  margin-bottom: ${({ theme }) => theme.spacing.sm}px;
+`;
+
 const StepRow = styled.TouchableOpacity`
   flex-direction: row;
   align-items: center;
@@ -184,8 +191,11 @@ export function ActivityCard({
             <ProgressFill style={{ width: `${(checked.length / total) * 100}%` }} />
           </ProgressTrack>
           <ProgressText>
-            {checked.length} de {total} passos
+            {checked.length} de {total} passos concluídos
           </ProgressText>
+          {!allDone && onComplete ? (
+            <DisabledHint>Marque todos os passos acima para liberar o botão “Concluí”.</DisabledHint>
+          ) : null}
 
           {steps.map((step) => {
             const isChecked = checked.includes(step.id);

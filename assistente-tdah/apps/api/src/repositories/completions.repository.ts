@@ -15,7 +15,10 @@ export const completionsRepository = {
         activity: { parentId },
         ...(childId ? { childId } : {}),
       },
-      include: { activity: true },
+      include: {
+        activity: true,
+        child: { select: { id: true, name: true } },
+      },
       orderBy: { completedAt: 'asc' },
     });
   },

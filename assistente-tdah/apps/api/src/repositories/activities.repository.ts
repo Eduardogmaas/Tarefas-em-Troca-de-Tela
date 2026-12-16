@@ -75,8 +75,22 @@ export const activitiesRepository = {
     return prisma.activity.findFirst({ where: { id, parentId } });
   },
 
-  update(id: string, data: Partial<CreateActivityInput & { active: boolean }>) {
-    return prisma.activity.update({ where: { id }, data });
+  update(id: string, data: Partial<CreateActivityInput & { active: boolean }> & { steps?: string[] }) {
+    const { steps, ...activityData } = data;
+    return prisma.activity.update({
+      where: { id },
+      data: {
+        ...activityData,
+        ...(steps !== undefined
+          ? {
+              steps: {
+                deleteMany: {},
+                create: steps.map((title, position) => ({ title, position })),
+              },
+            }
+          : {}),
+      },
+    });
   },
 
   deactivate(id: string) {

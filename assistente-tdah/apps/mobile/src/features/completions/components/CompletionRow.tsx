@@ -2,6 +2,7 @@ import styled from 'styled-components/native';
 import { TouchableOpacity } from 'react-native';
 
 interface CompletionRowProps {
+  childName: string;
   activityTitle: string;
   rewardMinutes: number;
   completedAt: string;
@@ -52,6 +53,7 @@ const ActionIcon = styled.Text<{ variant: 'approve' | 'reject' }>`
 `;
 
 export function CompletionRow({
+  childName,
   activityTitle,
   rewardMinutes,
   completedAt,
@@ -61,6 +63,7 @@ export function CompletionRow({
   return (
     <Container>
       <Info>
+        <Title>{childName}</Title>
         <Title>{activityTitle}</Title>
         <Meta>+{rewardMinutes} min · {completedAt}</Meta>
       </Info>

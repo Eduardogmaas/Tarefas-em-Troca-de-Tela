@@ -44,6 +44,7 @@ export function ApprovalQueueScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <CompletionRow
+            childName={item.child.name}
             activityTitle={item.activity.title}
             rewardMinutes={item.activity.rewardMinutes}
             completedAt={formatRelativeTime(item.completedAt)}

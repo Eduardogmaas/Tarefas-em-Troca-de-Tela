@@ -39,23 +39,29 @@ const StyledButton = styled.TouchableOpacity<{ variant: Variant; disabled?: bool
   border-radius: ${({ theme }) => theme.radius.md}px;
   align-items: center;
   justify-content: center;
-  opacity: ${({ disabled }) => (disabled ? 0.5 : 1)};
   ${({ variant }) => variantStyles[variant]}
+  ${({ theme, disabled }) => disabled && css`
+    background-color: ${theme.colors.background};
+    border-width: 1px;
+    border-color: ${theme.colors.border};
+  `}
 `;
 
-const ButtonText = styled.Text<{ variant: Variant }>`
+const ButtonText = styled.Text<{ variant: Variant; disabled?: boolean }>`
   font-size: ${({ theme }) => theme.typography.sizes.body}px;
   font-weight: ${({ theme }) => theme.typography.weights.medium};
-  color: ${({ theme, variant }) => theme.colors[textColorByVariant[variant]]};
+  color: ${({ theme, variant, disabled }) => disabled ? theme.colors.textSecondary : theme.colors[textColorByVariant[variant]]};
 `;
 
 export function Button({ variant = 'primary', loading, children, disabled, ...rest }: ButtonProps) {
+  const isDisabled = disabled || loading;
+
   return (
-    <StyledButton variant={variant} disabled={disabled || loading} activeOpacity={0.8} {...rest}>
+    <StyledButton variant={variant} disabled={isDisabled} activeOpacity={0.8} accessibilityState={{ disabled: !!isDisabled, busy: !!loading }} {...rest}>
       {loading ? (
-        <ActivityIndicator color={variant === 'secondary' ? '#000' : '#fff'} />
+        <ActivityIndicator color={isDisabled ? '#5C636F' : variant === 'secondary' ? '#2E323A' : '#fff'} />
       ) : (
-        <ButtonText variant={variant}>{children}</ButtonText>
+        <ButtonText variant={variant} disabled={!!isDisabled}>{children}</ButtonText>
       )}
     </StyledButton>
   );

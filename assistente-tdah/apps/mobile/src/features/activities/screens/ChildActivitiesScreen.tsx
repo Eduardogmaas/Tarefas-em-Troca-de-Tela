@@ -52,7 +52,8 @@ const CheerBox = styled.View`
 
 const CheerText = styled.Text`
   font-size: ${({ theme }) => theme.typography.sizes.body}px;
-  font-weight: ${({ theme }) => theme.typography.weights.medium};
+  line-height: 22px;
+  font-weight: ${({ theme }) => theme.typography.weights.bold};
   color: ${({ theme }) => theme.colors.textPrimary};
   text-align: center;
 `;
@@ -73,7 +74,11 @@ function Cheer({ text }: { text: string }) {
   }, [text, opacity, scale]);
 
   return (
-    <AnimatedCheerBox style={{ opacity, transform: [{ scale }] }}>
+    <AnimatedCheerBox
+      style={{ opacity, transform: [{ scale }] }}
+      accessibilityRole='summary'
+      accessibilityLiveRegion='polite'
+    >
       <CheerText>{text}</CheerText>
     </AnimatedCheerBox>
   );

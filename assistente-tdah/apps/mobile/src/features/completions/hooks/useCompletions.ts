@@ -4,6 +4,7 @@ import { api } from '../../../services/api';
 export interface PendingCompletion {
   id: string;
   completedAt: string;
+  child: { id: string; name: string };
   activity: {
     id: string;
     title: string;

@@ -22,6 +22,8 @@ export const updateActivitySchema = z
     rewardMinutes,
     recurrence,
     active: z.boolean(),
+    steps: z.array(z.string().trim().min(1).max(100)).max(10),
+    icon: z.string().max(50).nullable(),
   })
   .partial()
   .strict();

@@ -23,14 +23,17 @@ export function useActivities(childId?: string) {
   });
 }
 
-interface CreateActivityInput {
-  childId: string;
+interface ActivityInput {
   title: string;
-  description?: string;
+  description?: string | null;
   rewardMinutes: number;
   recurrence: 'ONCE' | 'DAILY' | 'WEEKLY';
   steps?: string[];
-  icon?: string;
+  icon?: string | null;
+}
+
+interface CreateActivityInput extends ActivityInput {
+  childId: string;
 }
 
 export function useCreateActivity() {
@@ -38,6 +41,30 @@ export function useCreateActivity() {
 
   return useMutation({
     mutationFn: (data: CreateActivityInput) => api.post('/activities', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['activities'] });
+    },
+  });
+}
+
+
+export function useUpdateActivity() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: ActivityInput }) =>
+      api.patch(`/activities/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['activities'] });
+    },
+  });
+}
+
+export function useDeactivateActivity() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/activities/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activities'] });
     },

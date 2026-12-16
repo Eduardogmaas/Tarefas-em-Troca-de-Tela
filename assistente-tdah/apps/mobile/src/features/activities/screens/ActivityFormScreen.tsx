@@ -7,7 +7,7 @@ import { TextInput } from '../../../components/TextInput';
 import { Button } from '../../../components/Button';
 import { TemplateChip } from '../components/TemplateChip';
 import { useActivityTemplates, ActivityTemplate } from '../hooks/useActivityTemplates';
-import { useCreateActivity } from '../hooks/useActivities';
+import { Activity, useCreateActivity, useUpdateActivity } from '../hooks/useActivities';
 
 const Container = styled(SafeAreaView)`
   flex: 1;
@@ -48,19 +48,51 @@ const StepInputBox = styled.View`
   flex: 1;
 `;
 
+const ChoiceRow = styled.View`
+  flex-direction: row;
+  gap: ${({ theme }) => theme.spacing.sm}px;
+  margin-bottom: ${({ theme }) => theme.spacing.md}px;
+`;
+
+const Choice = styled.TouchableOpacity<{ selected: boolean }>`
+  flex: 1;
+  padding: ${({ theme }) => theme.spacing.sm}px;
+  border-radius: ${({ theme }) => theme.radius.md}px;
+  border-width: 1px;
+  border-color: ${({ theme, selected }) => selected ? theme.colors.primary : theme.colors.border};
+  background-color: ${({ theme, selected }) => selected ? theme.colors.primaryLight : theme.colors.surface};
+  align-items: center;
+`;
+
+const ChoiceText = styled.Text<{ selected: boolean }>`
+  color: ${({ theme, selected }) => selected ? theme.colors.primary : theme.colors.textSecondary};
+  font-weight: ${({ theme, selected }) => selected ? theme.typography.weights.bold : theme.typography.weights.medium};
+  font-size: ${({ theme }) => theme.typography.sizes.caption}px;
+`;
+
+const FormError = styled.Text`
+  color: ${({ theme }) => theme.colors.danger};
+  font-size: ${({ theme }) => theme.typography.sizes.caption}px;
+  margin-bottom: ${({ theme }) => theme.spacing.sm}px;
+`;
+
 type Recurrence = 'ONCE' | 'DAILY' | 'WEEKLY';
 
 export function ActivityFormScreen({ route, navigation }: any) {
-  const { childId } = route.params;
+  const { childId, activity } = route.params as { childId: string; activity?: Activity };
   const { data: templates } = useActivityTemplates();
-  const { mutateAsync, isPending } = useCreateActivity();
+  const { mutateAsync: createActivity, isPending: isCreating } = useCreateActivity();
+  const { mutateAsync: updateActivity, isPending: isUpdating } = useUpdateActivity();
+  const isEditing = !!activity;
+  const isPending = isCreating || isUpdating;
 
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
-  const [title, setTitle] = useState('');
-  const [rewardMinutes, setRewardMinutes] = useState('');
-  const [recurrence, setRecurrence] = useState<Recurrence>('DAILY');
-  const [steps, setSteps] = useState<string[]>([]);
-  const [icon, setIcon] = useState<string | null>(null);
+  const [title, setTitle] = useState(activity?.title ?? '');
+  const [rewardMinutes, setRewardMinutes] = useState(activity ? String(activity.rewardMinutes) : '');
+  const [recurrence, setRecurrence] = useState<Recurrence>(activity?.recurrence ?? 'DAILY');
+  const [steps, setSteps] = useState<string[]>(activity?.steps.map((step) => step.title) ?? []);
+  const [icon, setIcon] = useState<string | null>(activity?.icon ?? null);
+  const [error, setError] = useState('');
 
   function handleSelectTemplate(template: ActivityTemplate) {
     setSelectedTemplateId(template.id);
@@ -83,22 +115,36 @@ export function ActivityFormScreen({ route, navigation }: any) {
   }
 
   async function handleSubmit() {
-    await mutateAsync({
-      childId,
-      title,
-      rewardMinutes: Number(rewardMinutes),
-      recurrence,
-      steps: steps.map((s) => s.trim()).filter(Boolean),
-      icon: icon ?? 'star-outline',
-    });
-    navigation.goBack();
+    const minutes = Number(rewardMinutes);
+    const cleanSteps = steps.map((step) => step.trim()).filter(Boolean);
+    if (!title.trim()) {
+      setError('Informe um título para a atividade.');
+      return;
+    }
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) {
+      setError('Informe uma recompensa entre 1 e 240 minutos.');
+      return;
+    }
+    if (steps.some((step) => !step.trim())) {
+      setError('Preencha ou remova os passos que estão vazios.');
+      return;
+    }
+    setError('');
+    const data = { title: title.trim(), rewardMinutes: minutes, recurrence, steps: cleanSteps, icon: icon ?? 'star-outline' };
+    try {
+      if (activity) await updateActivity({ id: activity.id, data });
+      else await createActivity({ childId, ...data });
+      navigation.goBack();
+    } catch {
+      setError('Não foi possível salvar. Verifique sua conexão e tente novamente.');
+    }
   }
 
   return (
     <Container>
       <ScrollView>
         <Content>
-          <Title>Nova atividade</Title>
+          <Title>{isEditing ? 'Editar atividade' : 'Nova atividade'}</Title>
 
           <Label>Templates comuns</Label>
           <ChipRow>
@@ -125,6 +171,18 @@ export function ActivityFormScreen({ route, navigation }: any) {
           </ChipRow>
 
           <TextInput label="Título" value={title} onChangeText={setTitle} />
+          <Label>Frequência</Label>
+          <ChoiceRow>
+            {([
+              ['ONCE', 'Uma vez'],
+              ['DAILY', 'Todo dia'],
+              ['WEEKLY', 'Toda semana'],
+            ] as const).map(([value, label]) => (
+              <Choice key={value} selected={recurrence === value} onPress={() => setRecurrence(value)}>
+                <ChoiceText selected={recurrence === value}>{label}</ChoiceText>
+              </Choice>
+            ))}
+          </ChoiceRow>
           <TextInput
             label="Recompensa (minutos)"
             value={rewardMinutes}
@@ -151,8 +209,9 @@ export function ActivityFormScreen({ route, navigation }: any) {
             + Adicionar passo
           </Button>
           <Label> </Label>
+          {error ? <FormError accessibilityRole='alert'>{error}</FormError> : null}
           <Button onPress={handleSubmit} loading={isPending}>
-            Salvar atividade
+            {isEditing ? 'Salvar alterações' : 'Salvar atividade'}
           </Button>
         </Content>
       </ScrollView>
